@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Fauna Andina</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f4f9; 
+            color: #333; 
+            text-align: center; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        .tarjeta { 
+            background: white; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin: 20px auto; 
+            max-width: 400px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+        }
+        h1, h2 { color: #2c3e50; }
+        .estado { 
+            font-weight: bold; 
+            color: #27ae60; 
+            background: #e8f8f5;
+            padding: 10px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 20px; 
+        }
+        .contador-box {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .numero { font-size: 2.5em; font-weight: bold; margin: 5px 0; }
+        .num-llama { color: #f39c12; }
+        .num-condor { color: #8e44ad; }
+        
+        /* Estilos de los botones */
+        .btn { 
+            border: none; 
+            color: white; 
+            padding: 15px; 
+            font-size: 1.1em; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-bottom: 15px;
+            font-weight: bold;
+            transition: transform 0.1s, opacity 0.2s; 
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn:hover { opacity: 0.9; }
+        .btn-llama { background-color: #f39c12; }
+        .btn-condor { background-color: #8e44ad; }
+    </style>
+</head>
+<body>
+
+    <h1>Monitoreo Interactivo</h1>
+    <div class="estado">🟢 ESP32 Conectado a la Red</div>
+
+    <div class="tarjeta">
+        <h2>Registro de Pulsos</h2>
+        <div class="contador-box">
+            <div>
+                <p>🦙 Llama</p>
+                <div id="contador-llama" class="numero num-llama">0</div>
+            </div>
+            <div>
+                <p>🦅 Cóndor</p>
+                <div id="contador-condor" class="numero num-condor">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tarjeta">
+        <h2>Reproducción Manual</h2>
+        <p style="font-size: 0.9em; color: #7f8c8d;">Activa los sonidos en Alexa desde la web</p>
+        <button class="btn btn-llama" onclick="reproducirSonido('llama')">Reproducir Llama</button>
+        <button class="btn btn-condor" onclick="reproducirSonido('condor')">Reproducir Cóndor</button>
+    </div>
+
+    <script>
+        // Esta función lee los datos del ESP32 cada 2 segundos sin recargar la página
+        function actualizarContadores() {
+            fetch('/datos') // El ESP32 deberá tener una ruta "/datos" que devuelva un JSON
+                .then(respuesta => respuesta.json())
+                .then(datos => {
+                    document.getElementById('contador-llama').innerText = datos.llama;
+                    document.getElementById('contador-condor').innerText = datos.condor;
+                })
+                .catch(error => console.log("Esperando conexión con ESP32..."));
+        }
+
+        // Esta función envía el comando al ESP32 para que dispare VoiceMonkey/Alexa
+        function reproducirSonido(animal) {
+            fetch('/reproducir?animal=' + animal) // Llama a la ruta "/reproducir" en el ESP32
+                .then(respuesta => {
+                    if(respuesta.ok) {
+                        console.log("Comando enviado: " + animal);
+                    }
+                });
+        }
+
+        // Temporizador: actualiza la información cada 2000 milisegundos (2 segundos)
+        setInterval(actualizarContadores, 2000);
+        
+        // Ejecutar una vez al cargar la página
+        window.onload = actualizarContadores;
+    </script>
+
+</body>
+</html>
